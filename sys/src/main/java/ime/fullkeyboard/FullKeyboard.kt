@@ -112,6 +112,7 @@ class FullKeyboard : InputMethodService() {
                 var repeat: Runnable? = null
                 keyButton.setOnTouchListener(fun(_: View?, event: MotionEvent?): Boolean {
                     if (event == null) { return false }
+                    if (logOn) { Log.i(logTag, "touch action ${event.action}") }
                     val ic = currentInputConnection
                     if (event.action == MotionEvent.ACTION_DOWN) {
                         currentPressingKeys += 1
@@ -126,23 +127,35 @@ class FullKeyboard : InputMethodService() {
                             val m = modifierKeyToMetaState[keyCode]!!
                             if ((modifierState and m) != 0) {
                                 modifierState = modifierState and m.inv()
-                                keyButton.isPressed = false
+                                keyButton.isSelected = false
+                                keyButton.refreshDrawableState()
                                 modifierReleasing = true
+                                if (logOn) { Log.i(logTag, "modifierReleased") }
                             } else {
                                 modifierState = modifierState or m
-                                keyButton.isPressed = true
+                                keyButton.isSelected = true
+                                keyButton.refreshDrawableState()
+                                if (logOn) { Log.i(logTag, "modifierPressed") }
                             }
+                            if (logOn) { Log.i(logTag, "modifier ms ${modifierState}") }
                         } else if (isLock) {
                             val m = lockKeyToMetaState[keyCode]!!
                             if ((lockState and m) != 0) {
                                 lockState = lockState and m.inv()
-                                keyButton.isPressed = false
+                                keyButton.isSelected = false
+                                keyButton.refreshDrawableState()
+                                if (logOn) { Log.i(logTag, "lockReleased") }
                             } else {
                                 lockState = lockState or m
-                                keyButton.isPressed = true
+                                keyButton.isSelected = true
+                                keyButton.refreshDrawableState()
+                                if (logOn) { Log.i(logTag, "lockPressed") }
                             }
+                            if (logOn) { Log.i(logTag, "lock ls ${lockState}") }
                         } else {
-                            keyButton.isPressed = true
+                            keyButton.isSelected = true
+                            keyButton.refreshDrawableState()
+                            if (logOn) { Log.i(logTag, "keyPressed") }
                             var repeatCount = 0
                             repeat = Runnable {
                                 val time = SystemClock.uptimeMillis()
@@ -153,24 +166,28 @@ class FullKeyboard : InputMethodService() {
                                 }
                                 keyButton.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_PRESS)
                                 repeatCount += 1
-                                handler.postDelayed(repeat, normalInterval)
+                                handler.postDelayed(repeat!!, normalInterval)
                             }
-                            handler.postDelayed(repeat, initialInterval)
+                            handler.postDelayed(repeat!!, initialInterval)
                         }
                         return true
                     } else if (event.action == MotionEvent.ACTION_UP) {
                         if (repeat != null) {
-                            handler.removeCallbacks(repeat)
+                            handler.removeCallbacks(repeat!!)
                             repeat = null
                         }
                         currentPressingKeys -= 1
                         val onRelease: () -> Unit = {
                             if (isModifier) {
                                 modifierState = modifierState and modifierKeyToMetaState[keyCode]!!.inv()
-                                keyButton.isPressed = false
+                                keyButton.isSelected = false
+                                keyButton.refreshDrawableState()
+                                if (logOn) { Log.i(logTag, "modifierReleased") }
                             } else if (isLock) {
                             } else {
-                                keyButton.isPressed = false
+                                keyButton.isSelected = false
+                                keyButton.refreshDrawableState()
+                                if (logOn) { Log.i(logTag, "keyReleased") }
                             }
                             for (k in keySequences.reversed()) {
                                 val e = KeyEvent(event.downTime, event.eventTime, KeyEvent.ACTION_UP, k.first, 0, modifierState or lockState or k.second, KeyCharacterMap.VIRTUAL_KEYBOARD, k.third)
@@ -178,6 +195,7 @@ class FullKeyboard : InputMethodService() {
                                 ic.sendKeyEvent(e)
                             }
                             keyButton.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_RELEASE)
+
                         }
                         if (isModifier && (currentPressedKeys <= 1) && !modifierReleasing) {
                             releaseModifiers.add(onRelease)
@@ -195,7 +213,7 @@ class FullKeyboard : InputMethodService() {
                         return true
                     } else if (event.action == MotionEvent.ACTION_CANCEL) {
                         if (repeat != null) {
-                            handler.removeCallbacks(repeat)
+                            handler.removeCallbacks(repeat!!)
                             repeat = null
                         }
                         finish()
@@ -205,7 +223,9 @@ class FullKeyboard : InputMethodService() {
                 })
                 if (isModifier) {
                     resetModifiers.add {
-                        keyButton.isPressed = false
+                        keyButton.isSelected = false
+                        keyButton.refreshDrawableState()
+                        if (logOn) { Log.i(logTag, "modifierReset") }
                     }
                 }
             }

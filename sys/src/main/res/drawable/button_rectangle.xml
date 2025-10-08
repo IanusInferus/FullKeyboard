@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_pressed="true">
+    <item android:state_selected="true">
         <vector
             android:width="26dp"
             android:height="26dp"
             android:viewportWidth="26"
             android:viewportHeight="26">
-            <path android:fillColor="#7F7F7F" android:pathData="M1,1L25,1L25,25L1,25Z" />
+            <path android:fillColor="@color/colorButtonPressed" android:pathData="M1,1L25,1L25,25L1,25Z" />
         </vector>
     </item>
     <item>
@@ -15,7 +15,7 @@
             android:height="26dp"
             android:viewportWidth="26"
             android:viewportHeight="26">
-            <path android:fillColor="#3F3F3F" android:pathData="M1,1L25,1L25,25L1,25Z" />
+            <path android:fillColor="@color/colorButton" android:pathData="M1,1L25,1L25,25L1,25Z" />
         </vector>
     </item>
 </selector>

@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@android:color/black">
+    android:background="@color/colorBackground">
     <!--
         android:hint is misused for representing key code information.
         format: [CSAW]* \d+ '-' \d+
@@ -33,6 +33,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="139-67"
             android:text="F9"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -43,6 +44,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="140-68"
             android:text="F10"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -53,6 +55,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="141-87"
             android:text="F11"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -63,6 +66,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="142-88"
             android:text="F12"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <LinearLayout
@@ -78,6 +82,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="120-99"
             android:text="PrtSc"
+            android:textColor="@color/colorText"
             android:textSize="9sp" />
 
         <Button
@@ -88,6 +93,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="116-70"
             android:text="ScrLk"
+            android:textColor="@color/colorText"
             android:textSize="9sp" />
 
         <Button
@@ -98,6 +104,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="121-119"
             android:text="Pause"
+            android:textColor="@color/colorText"
             android:textSize="9sp" />
 
         <LinearLayout
@@ -113,6 +120,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="92-104"
             android:text="PgUp"
+            android:textColor="@color/colorText"
             android:textSize="10sp" />
 
         <LinearLayout
@@ -138,6 +146,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="111-1"
             android:text="Esc"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -148,6 +157,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="131-59"
             android:text="F1"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -158,6 +168,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="132-60"
             android:text="F2"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -168,6 +179,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="133-61"
             android:text="F3"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -178,6 +190,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="134-62"
             android:text="F4"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -188,6 +201,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="135-63"
             android:text="F5"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -198,6 +212,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="136-64"
             android:text="F6"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -208,6 +223,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="137-65"
             android:text="F7"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -218,6 +234,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="138-66"
             android:text="F8"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <LinearLayout
@@ -233,6 +250,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="93-109"
             android:text="PgDn"
+            android:textColor="@color/colorText"
             android:textSize="10sp" />
     </LinearLayout>
 
@@ -257,6 +275,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="115-58"
             android:text="Caps"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -267,6 +286,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="117-125"
             android:text="⊞"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -277,6 +297,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="57-56"
             android:text="Alt"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -287,6 +308,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="58-100"
             android:text="Alt"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -297,6 +319,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="118-126"
             android:text="⊞"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -307,6 +330,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="82-127"
             android:text="▤"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -317,6 +341,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="114-97"
             android:text="Ctrl"
+            android:textColor="@color/colorText"
             android:textSize="10sp" />
 
         <Button
@@ -327,6 +352,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="60-54"
             android:text="Shift"
+            android:textColor="@color/colorText"
             android:textSize="9sp" />
 
         <Button
@@ -337,6 +363,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="124-110"
             android:text="Ins"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -347,6 +374,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="112-111"
             android:text="Del"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <LinearLayout
@@ -372,6 +400,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="68-41"
             android:text="` ~"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -382,6 +411,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="69-12"
             android:text="- _"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -392,6 +422,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="70-13"
             android:text="= \+"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -402,6 +433,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="71-26"
             android:text="[ {"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -412,6 +444,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="72-27"
             android:text="] }"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -422,6 +455,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="73-43"
             android:text="\\ |"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -432,6 +466,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="74-39"
             android:text="; \:"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -442,6 +477,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="75-40"
             android:text="' &quot;"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -452,6 +488,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="55-51"
             android:text=", &lt;"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -462,6 +499,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="56-52"
             android:text=". &gt;"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -472,6 +510,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="76-53"
             android:text="/ ?"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
     </LinearLayout>
 
@@ -496,6 +535,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="8-2"
             android:text="1 !"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -506,6 +546,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="9-3"
             android:text="2 @"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -516,6 +557,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="10-4"
             android:text="3 #"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -526,6 +568,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="11-5"
             android:text="4 \$"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -536,6 +579,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="12-6"
             android:text="5 %"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -546,6 +590,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="13-7"
             android:text="6 ^"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -556,6 +601,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="14-8"
             android:text="7 &amp;"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -566,6 +612,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="15-9"
             android:text="8 *"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -576,6 +623,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="16-10"
             android:text="9 ("
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -586,6 +634,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="7-11"
             android:text="0 )"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <LinearLayout
@@ -611,6 +660,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="45-16"
             android:text="Q"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -621,6 +671,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="51-17"
             android:text="W"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -631,6 +682,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="33-18"
             android:text="E"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -641,6 +693,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="46-19"
             android:text="R"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -651,6 +704,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="48-20"
             android:text="T"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -661,6 +715,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="53-21"
             android:text="Y"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -671,6 +726,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="49-22"
             android:text="U"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -681,6 +737,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="37-23"
             android:text="I"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -691,6 +748,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="43-24"
             android:text="O"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -701,6 +759,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="44-25"
             android:text="P"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -711,6 +770,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="67-14"
             android:text="⌫"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
     </LinearLayout>
 
@@ -736,6 +796,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="29-30"
             android:text="A"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -746,6 +807,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="47-31"
             android:text="S"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -756,6 +818,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="32-32"
             android:text="D"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -766,6 +829,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="34-33"
             android:text="F"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -776,6 +840,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="35-34"
             android:text="G"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -786,6 +851,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="36-35"
             android:text="H"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -796,6 +862,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="38-36"
             android:text="J"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -806,6 +873,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="39-37"
             android:text="K"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -816,6 +884,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="40-38"
             android:text="L"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -826,6 +895,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="122-102"
             android:text="Home"
+            android:textColor="@color/colorText"
             android:textSize="10sp" />
 
         <LinearLayout
@@ -851,6 +921,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="59-42"
             android:text="Shift"
+            android:textColor="@color/colorText"
             android:textSize="9sp" />
 
         <Button
@@ -861,6 +932,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="54-44"
             android:text="Z"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -871,6 +943,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="52-45"
             android:text="X"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -881,6 +954,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="31-46"
             android:text="C"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -891,6 +965,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="50-47"
             android:text="V"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -901,6 +976,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="30-48"
             android:text="B"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -911,6 +987,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="42-49"
             android:text="N"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -921,6 +998,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="41-50"
             android:text="M"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -931,6 +1009,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="19-103"
             android:text="↑"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -941,6 +1020,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="123-107"
             android:text="End"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -951,6 +1031,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="66-28"
             android:text="⏎"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
     </LinearLayout>
 
@@ -975,6 +1056,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="61-15"
             android:text="↹"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -985,6 +1067,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="113-29"
             android:text="Ctrl"
+            android:textColor="@color/colorText"
             android:textSize="10sp" />
 
         <Button
@@ -996,6 +1079,7 @@
             android:background="@drawable/button_rectangle"
             android:hint="62-57"
             android:text=" "
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -1006,6 +1090,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="21-105"
             android:text="←"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -1016,6 +1101,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="20-108"
             android:text="↓"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <Button
@@ -1026,6 +1112,7 @@
             android:background="@drawable/button_hexagon"
             android:hint="22-106"
             android:text="→"
+            android:textColor="@color/colorText"
             android:textSize="12sp" />
 
         <LinearLayout
