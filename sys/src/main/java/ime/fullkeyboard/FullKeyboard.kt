@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Matrix
 import android.inputmethodservice.InputMethodService
 import android.os.Handler
+import android.os.IBinder
 import android.os.SystemClock
 import android.util.Log
 import android.view.*
@@ -196,6 +197,16 @@ class FullKeyboard : InputMethodService() {
                             }
                             keyButton.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_RELEASE)
 
+                            val isCtrlOn = (modifierState and KeyEvent.META_CTRL_ON) != 0
+                            if (isCtrlOn && keyCode == KeyEvent.KEYCODE_SPACE) {
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                                    this.switchToNextInputMethod(false)
+                                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
+                                    val imm: InputMethodManager = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+                                    val token: IBinder? = getWindow().getWindow()!!.getAttributes().token
+                                    imm.switchToNextInputMethod(token, false)
+                                }
+                            }
                         }
                         if (isModifier && (currentPressedKeys <= 1) && !modifierReleasing) {
                             releaseModifiers.add(onRelease)
@@ -418,6 +429,17 @@ class FullKeyboard : InputMethodService() {
                 val e = KeyEvent(event.downTime, event.eventTime, KeyEvent.ACTION_UP, event.keyCode, event.repeatCount, modifierState or lockState or event.metaState, KeyCharacterMap.VIRTUAL_KEYBOARD, event.scanCode, event.flags)
                 Log.i(logTag, "up ${e.downTime} event ${e.eventTime} keyCode ${e.keyCode} scanCode ${e.scanCode} number ${e.number} unicode ${e.unicodeChar} rep ${e.repeatCount} ms ${e.metaState}")
                 ic.sendKeyEvent(e)
+
+                val isCtrlOn = ((modifierState or lockState or event.metaState) and KeyEvent.META_CTRL_ON) != 0
+                if (isCtrlOn && event.keyCode == KeyEvent.KEYCODE_SPACE) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        this.switchToNextInputMethod(false)
+                    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
+                        val imm: InputMethodManager = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+                        val token: IBinder? = getWindow().getWindow()!!.getAttributes().token
+                        imm.switchToNextInputMethod(token, false)
+                    }
+                }
             }
         }
         if ((isModifier || isPhysicalAlt) && (currentPressedKeys <= 1) && !modifierReleasing) {
