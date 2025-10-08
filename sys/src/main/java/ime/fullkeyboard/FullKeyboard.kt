@@ -2,8 +2,10 @@ package ime.fullkeyboard
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Matrix
 import android.inputmethodservice.InputMethodService
+import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.SystemClock
@@ -288,12 +290,31 @@ class FullKeyboard : InputMethodService() {
             }
         }
         keyboard.addView(keys)
+
+        val navigationBarBackgroud = keys.findViewById<LinearLayout>(R.id.navigationBarBackgroud)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT_WATCH) {
+            keyboard.setOnApplyWindowInsetsListener { v, insets ->
+                val systemBars = insets.getInsets(WindowInsets.Type.systemBars())
+                v.setPadding(0, 0, 0, 0)
+                val params = navigationBarBackgroud.getLayoutParams() as LinearLayout.LayoutParams
+                params.height = systemBars.bottom
+                navigationBarBackgroud.setLayoutParams(params)
+                keyboard.requestLayout()
+                insets
+            }
+            if (logOn) { Log.i(logTag, "setOnApplyWindowInsetsListener") }
+        }
+
         return keyboard
     }
 
     @SuppressLint("MissingSuperCall")
     override fun onEvaluateInputViewShown(): Boolean {
         return virtualKeyboardVisible ?: super.onEvaluateInputViewShown()
+    }
+
+    override fun onEvaluateFullscreenMode(): Boolean {
+        return false
     }
 
     override fun onFinishInput() {

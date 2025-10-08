@@ -1126,4 +1126,14 @@
             android:layout_height="match_parent"
             android:layout_weight="0.5" />
     </LinearLayout>
+
+    <LinearLayout
+        style="?android:attr/buttonBarStyle"
+        android:id="@+id/navigationBarBackgroud"
+        android:layout_width="match_parent"
+        android:layout_height="0sp"
+        android:layout_marginTop="-3sp"
+        android:background="@android:color/transparent"
+        android:orientation="horizontal">
+    </LinearLayout>
 </LinearLayout>
