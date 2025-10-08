@@ -147,6 +147,17 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="@drawable/button_hexagon"
+            android:hint="68-41"
+            android:text="` ~"
+            android:textColor="@color/colorText"
+            android:textSize="12sp" />
+
+        <Button
+            style="@android:style/Widget.Holo.Button.Borderless.Small"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/button_hexagon"
             android:hint="131-59"
             android:text="F1"
             android:textColor="@color/colorText"
@@ -469,10 +480,21 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="@drawable/button_hexagon"
-            android:hint="68-41"
-            android:text="` ~"
+            android:hint="25-114"
+            android:text="VolDn"
             android:textColor="@color/colorText"
-            android:textSize="12sp" />
+            android:textSize="9sp" />
+
+        <Button
+            style="@android:style/Widget.Holo.Button.Borderless.Small"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/button_hexagon"
+            android:hint="24-115"
+            android:text="VolUp"
+            android:textColor="@color/colorText"
+            android:textSize="9sp" />
 
         <Button
             style="@android:style/Widget.Holo.Button.Borderless.Small"
@@ -737,6 +759,17 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="@drawable/button_hexagon"
+            android:hint="164-113"
+            android:text="Mute"
+            android:textColor="@color/colorText"
+            android:textSize="10sp" />
+
+        <Button
+            style="@android:style/Widget.Holo.Button.Borderless.Small"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/button_hexagon"
             android:hint="124-110"
             android:text="Ins"
             android:textColor="@color/colorText"
@@ -965,6 +998,17 @@
             android:text="▤"
             android:textColor="@color/colorText"
             android:textSize="12sp" />
+
+        <Button
+            style="@android:style/Widget.Holo.Button.Borderless.Small"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/button_hexagon"
+            android:hint="204-368"
+            android:text="🌐"
+            android:textColor="@color/colorText"
+            android:textSize="10sp" />
 
         <Button
             style="@android:style/Widget.Holo.Button.Borderless.Small"

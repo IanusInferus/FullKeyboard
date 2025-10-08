@@ -207,6 +207,11 @@ class FullKeyboard : InputMethodService() {
                                     imm.switchToNextInputMethod(token, false)
                                 }
                             }
+                            else if (keyCode == KeyEvent.KEYCODE_LANGUAGE_SWITCH)
+                            {
+                                val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+                                imm.showInputMethodPicker()
+                            }
                         }
                         if (isModifier && (currentPressedKeys <= 1) && !modifierReleasing) {
                             releaseModifiers.add(onRelease)
