@@ -11,6 +11,7 @@ import android.os.IBinder
 import android.os.SystemClock
 import android.util.Log
 import android.view.*
+import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.LinearLayout
 import android.view.inputmethod.InputMethodManager
@@ -75,6 +76,7 @@ class FullKeyboard : InputMethodService() {
     val resetModifiers = ArrayList<() -> Unit>()
     val releaseModifiers = ArrayList<() -> Unit>()
     var statusIcons = ArrayList<Int>()
+    var keyboard: LinearLayout? = null
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onCreateInputView(): View {
@@ -289,23 +291,45 @@ class FullKeyboard : InputMethodService() {
                 return super.onInterceptTouchEvent(event)
             }
         }
-        keyboard.addView(keys)
 
         val navigationBarBackgroud = keys.findViewById<LinearLayout>(R.id.navigationBarBackgroud)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT_WATCH) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             keyboard.setOnApplyWindowInsetsListener { v, insets ->
                 val systemBars = insets.getInsets(WindowInsets.Type.systemBars())
                 v.setPadding(0, 0, 0, 0)
-                val params = navigationBarBackgroud.getLayoutParams() as LinearLayout.LayoutParams
-                params.height = systemBars.bottom
-                navigationBarBackgroud.setLayoutParams(params)
-                keyboard.requestLayout()
+                val params = navigationBarBackgroud.layoutParams as LinearLayout.LayoutParams
+                if (params.height != systemBars.bottom) {
+                    params.height = systemBars.bottom
+                    navigationBarBackgroud.layoutParams = params
+                }
                 insets
             }
             if (logOn) { Log.i(logTag, "setOnApplyWindowInsetsListener") }
+
+            keyboard.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(v: View) {
+                    v.requestApplyInsets()
+                }
+
+                override fun onViewDetachedFromWindow(v: View) {
+                }
+            })
         }
 
+        keyboard.addView(keys)
         return keyboard
+    }
+
+    override fun onStartInputView(editorInfo: EditorInfo?, restarting: Boolean) {
+        super.onStartInputView(editorInfo, restarting)
+        val keyboard = this.keyboard
+        if (keyboard != null) {
+            keyboard.postDelayed( {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    keyboard.requestApplyInsets()
+                }
+            }, 50)
+        }
     }
 
     @SuppressLint("MissingSuperCall")
