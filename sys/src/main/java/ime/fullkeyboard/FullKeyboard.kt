@@ -109,7 +109,7 @@ class FullKeyboard : InputMethodService() {
         floatingMode = FloatingMode.valueOf(prefs.getString(KEY_FLOATING_MODE, "Docked")!!)
         val dm = resources.displayMetrics
         floatingX = prefs.getInt(KEY_FLOATING_X, (dm.widthPixels * 0.075).toInt())
-        floatingY = prefs.getInt(KEY_FLOATING_Y, (dm.heightPixels * 0.3).toInt())
+        floatingY = prefs.getInt(KEY_FLOATING_Y, -(dm.heightPixels * 0.7).toInt())
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -429,6 +429,11 @@ class FullKeyboard : InputMethodService() {
             }
         }
         window?.window?.decorView?.post {
+            val dm = resources.displayMetrics
+            val popupWidth = floatingPopup?.contentView?.width ?: 0
+            val popupHeight = floatingPopup?.contentView?.height ?: 0
+            floatingX = floatingX.coerceIn(0, (dm.widthPixels - popupWidth).coerceAtLeast(0))
+            floatingY = floatingY.coerceIn(-dm.heightPixels, -popupHeight)
             floatingPopup?.showAtLocation(window?.window?.decorView,
                 Gravity.TOP or Gravity.START, floatingX, floatingY)
         }
@@ -655,7 +660,7 @@ class FullKeyboard : InputMethodService() {
         val dm = resources.displayMetrics
         val floatWidth = (dm.widthPixels * 0.85).toInt()
         val shrinkWidth = (180 * dm.density).toInt()
-        floatingX = floatingX + floatWidth - shrinkWidth
+        floatingX = (floatingX + floatWidth - shrinkWidth).coerceIn(0, (dm.widthPixels - shrinkWidth).coerceAtLeast(0))
         floatingMode = FloatingMode.Shrinked
         dismissFloatingPopup()
         recreateInputView()
@@ -668,7 +673,7 @@ class FullKeyboard : InputMethodService() {
         val dm = resources.displayMetrics
         val floatWidth = (dm.widthPixels * 0.85).toInt()
         val shrinkWidth = (180 * dm.density).toInt()
-        floatingX = floatingX + shrinkWidth - floatWidth
+        floatingX = (floatingX + shrinkWidth - floatWidth).coerceIn(0, (dm.widthPixels - floatWidth).coerceAtLeast(0))
         floatingMode = FloatingMode.Floating
         dismissFloatingPopup()
         recreateInputView()
@@ -879,6 +884,13 @@ class FullKeyboard : InputMethodService() {
                     }
                     floatingX = windowStartX + dx.toInt()
                     floatingY = windowStartY + dy.toInt()
+
+                    val dm = resources.displayMetrics
+                    val popupWidth = floatingPopup?.contentView?.width ?: 0
+                    val popupHeight = floatingPopup?.contentView?.height ?: 0
+                    floatingX = floatingX.coerceIn(0, (dm.widthPixels - popupWidth).coerceAtLeast(0))
+                    floatingY = floatingY.coerceIn(-dm.heightPixels, -popupHeight)
+
                     floatingPopup?.update(floatingX, floatingY, -1, -1)
                     true
                 }
