@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/colorBackground">
+    android:background="@android:color/transparent">
     <!--
         android:hint is misused for representing key code information.
         format: [CSAW]* \d+ '-' \d+
@@ -307,7 +307,7 @@
             android:hint="115-58"
             android:text="Caps"
             android:textColor="@color/colorText"
-            android:textSize="12sp" />
+            android:textSize="9sp" />
 
         <Button
             style="@android:style/Widget.Holo.Button.Borderless.Small"
@@ -483,7 +483,7 @@
             android:hint="25-114"
             android:text="VolDn"
             android:textColor="@color/colorText"
-            android:textSize="9sp" />
+            android:textSize="8sp" />
 
         <Button
             style="@android:style/Widget.Holo.Button.Borderless.Small"
@@ -494,7 +494,7 @@
             android:hint="24-115"
             android:text="VolUp"
             android:textColor="@color/colorText"
-            android:textSize="9sp" />
+            android:textSize="8sp" />
 
         <Button
             style="@android:style/Widget.Holo.Button.Borderless.Small"
@@ -505,7 +505,7 @@
             android:hint="120-99"
             android:text="PrtSc"
             android:textColor="@color/colorText"
-            android:textSize="9sp" />
+            android:textSize="8sp" />
 
         <Button
             style="@android:style/Widget.Holo.Button.Borderless.Small"
@@ -516,7 +516,7 @@
             android:hint="116-70"
             android:text="ScrLk"
             android:textColor="@color/colorText"
-            android:textSize="9sp" />
+            android:textSize="8sp" />
 
         <Button
             style="@android:style/Widget.Holo.Button.Borderless.Small"
@@ -527,7 +527,7 @@
             android:hint="121-119"
             android:text="Pause"
             android:textColor="@color/colorText"
-            android:textSize="9sp" />
+            android:textSize="7sp" />
 
         <Button
             style="@android:style/Widget.Holo.Button.Borderless.Small"
@@ -538,7 +538,7 @@
             android:hint="92-104"
             android:text="PgUp"
             android:textColor="@color/colorText"
-            android:textSize="10sp" />
+            android:textSize="9sp" />
 
         <Button
             style="@android:style/Widget.Holo.Button.Borderless.Small"
@@ -762,7 +762,7 @@
             android:hint="164-113"
             android:text="Mute"
             android:textColor="@color/colorText"
-            android:textSize="10sp" />
+            android:textSize="9sp" />
 
         <Button
             style="@android:style/Widget.Holo.Button.Borderless.Small"
@@ -784,7 +784,7 @@
             android:hint="122-102"
             android:text="Home"
             android:textColor="@color/colorText"
-            android:textSize="10sp" />
+            android:textSize="8sp" />
 
         <Button
             style="@android:style/Widget.Holo.Button.Borderless.Small"

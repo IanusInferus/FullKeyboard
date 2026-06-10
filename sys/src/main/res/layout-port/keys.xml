@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/colorBackground">
+    android:background="@android:color/transparent">
     <!--
         android:hint is misused for representing key code information.
         format: [CSAW]* \d+ '-' \d+

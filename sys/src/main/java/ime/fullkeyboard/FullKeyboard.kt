@@ -2,8 +2,8 @@ package ime.fullkeyboard
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.res.Configuration
 import android.graphics.Matrix
+import android.graphics.PixelFormat
 import android.inputmethodservice.InputMethodService
 import android.os.Build
 import android.os.Handler
@@ -13,6 +13,7 @@ import android.util.Log
 import android.view.*
 import android.view.inputmethod.EditorInfo
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.view.inputmethod.InputMethodManager
 import kotlin.collections.ArrayList
@@ -77,6 +78,37 @@ class FullKeyboard : InputMethodService() {
     val releaseModifiers = ArrayList<() -> Unit>()
     var statusIcons = ArrayList<Int>()
     var keyboard: LinearLayout? = null
+
+    companion object {
+        const val PREFS_NAME = "FullKeyboardPrefs"
+        const val KEY_FLOATING_MODE = "floating_mode"
+        const val KEY_FLOATING_X = "floating_x"
+        const val KEY_FLOATING_Y = "floating_y"
+    }
+
+    enum class FloatingMode
+    {
+        Docked,
+        Floating,
+        Shrinked
+    }
+    var floatingMode = FloatingMode.Docked
+    var floatingX = 100
+    var floatingY = 100
+    var dragStartX = 0f
+    var dragStartY = 0f
+    var windowStartX = 0
+    var windowStartY = 0
+    var isDragging = false
+
+    override fun onCreate() {
+        super.onCreate()
+        val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        floatingMode = FloatingMode.valueOf(prefs.getString(KEY_FLOATING_MODE, "Docked")!!)
+        val dm = resources.displayMetrics
+        floatingX = prefs.getInt(KEY_FLOATING_X, (dm.widthPixels * 0.075).toInt())
+        floatingY = prefs.getInt(KEY_FLOATING_Y, (dm.heightPixels * 0.3).toInt())
+    }
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onCreateInputView(): View {
@@ -292,7 +324,8 @@ class FullKeyboard : InputMethodService() {
             }
         }
 
-        val navigationBarBackgroud = keys.findViewById<LinearLayout>(R.id.navigationBarBackgroud)
+        val navigationBarBackgroud =
+            keys.findViewById<LinearLayout>(R.id.navigationBarBackgroud)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             keyboard.setOnApplyWindowInsetsListener { v, insets ->
                 val systemBars = insets.getInsets(WindowInsets.Type.systemBars())
@@ -304,7 +337,9 @@ class FullKeyboard : InputMethodService() {
                 }
                 insets
             }
-            if (logOn) { Log.i(logTag, "setOnApplyWindowInsetsListener") }
+            if (logOn) {
+                Log.i(logTag, "setOnApplyWindowInsetsListener")
+            }
 
             keyboard.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
                 override fun onViewAttachedToWindow(v: View) {
@@ -316,12 +351,20 @@ class FullKeyboard : InputMethodService() {
             })
         }
 
-        keyboard.addView(keys)
-        return keyboard
+        if (floatingMode != FloatingMode.Shrinked) {
+            keyboard.addView(keys)
+        } else {
+            val density = resources.displayMetrics.density
+            keyboard.minimumHeight = (36f * density).toInt()
+        }
+        this.keyboard = keyboard
+        applyWindowLayout()
+        return wrapFloating(keyboard)
     }
 
     override fun onStartInputView(editorInfo: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(editorInfo, restarting)
+        applyWindowLayout()
         val keyboard = this.keyboard
         if (keyboard != null) {
             keyboard.postDelayed( {
@@ -506,5 +549,282 @@ class FullKeyboard : InputMethodService() {
             modifierReleasing = false
         }
         return true
+    }
+
+    private fun saveFloatingMode() {
+        val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putString(KEY_FLOATING_MODE, floatingMode.toString()).apply()
+    }
+
+    private fun saveFloatingPosition() {
+        val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putInt(KEY_FLOATING_X, floatingX).putInt(KEY_FLOATING_Y, floatingY).apply()
+    }
+
+    fun toggleFloatingMode() {
+        if (floatingMode == FloatingMode.Docked) {
+            floatingMode = FloatingMode.Floating
+        } else {
+            floatingMode = FloatingMode.Docked
+        }
+        saveFloatingMode()
+        applyWindowLayout()
+        val newView = onCreateInputView()
+        setInputView(newView)
+    }
+
+    fun applyWindowLayout() {
+        val w = window?.window ?: return
+        w.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+        val params = w.attributes
+        params.format = PixelFormat.TRANSLUCENT
+        if (floatingMode != FloatingMode.Docked) {
+            params.width = (resources.displayMetrics.widthPixels * 0.85).toInt()
+            params.height = WindowManager.LayoutParams.WRAP_CONTENT
+            params.gravity = Gravity.TOP or Gravity.START
+            params.x = floatingX
+            params.y = floatingY
+        } else {
+            params.width = WindowManager.LayoutParams.MATCH_PARENT
+            params.height = WindowManager.LayoutParams.WRAP_CONTENT
+            params.gravity = Gravity.BOTTOM
+            params.x = 0
+            params.y = 0
+        }
+        w.attributes = params
+    }
+
+    fun shrinkKeyboard() {
+        floatingMode = FloatingMode.Shrinked
+        recreateInputView()
+    }
+
+    fun expandKeyboard() {
+        floatingMode = FloatingMode.Floating
+        recreateInputView()
+    }
+
+    fun recreateInputView() {
+        applyWindowLayout()
+        val newView = onCreateInputView()
+        setInputView(newView)
+    }
+
+    private inner class ScaledContainer(context: Context) : FrameLayout(context) {
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val child = getChildAt(0)
+            if (child != null) {
+                val availableWidth = MeasureSpec.getSize(widthMeasureSpec)
+                measureChild(child,
+                    MeasureSpec.makeMeasureSpec(availableWidth.coerceAtLeast(1), MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+                )
+                setMeasuredDimension(
+                    child.measuredWidth.coerceAtLeast(1),
+                    child.measuredHeight.coerceAtLeast(1)
+                )
+            } else {
+                super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            }
+        }
+
+        override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+            val child = getChildAt(0)
+            if (child != null) {
+                child.layout(0, 0, child.measuredWidth, child.measuredHeight)
+                child.pivotX = 0f
+                child.pivotY = 0f
+                child.scaleX = 1f
+                child.scaleY = 1f
+            }
+        }
+
+        override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+            val child = getChildAt(0) ?: return super.dispatchTouchEvent(ev)
+            val scaledEv = MotionEvent.obtain(ev)
+            scaledEv.setLocation(ev.x, ev.y)
+            val handled = child.dispatchTouchEvent(scaledEv)
+            scaledEv.recycle()
+            return handled
+        }
+    }
+
+    private fun wrapFloating(keyboardView: View): View {
+        val context = this.baseContext
+        val density = resources.displayMetrics.density
+        val container = LinearLayout(context)
+        container.orientation = LinearLayout.VERTICAL
+
+        val barHeight = (36 * density).toInt()
+
+        // FrameLayout lets buttons sit on top of a drag-capture overlay
+        val dragBarFrame = FrameLayout(context)
+        dragBarFrame.layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            barHeight
+        )
+        dragBarFrame.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+
+        // Transparent overlay that captures drag gestures
+        val dragOverlay = View(context)
+        dragOverlay.layoutParams = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT
+        )
+        dragBarFrame.addView(dragOverlay)
+
+        // Content layer: handle, spacer, buttons
+        val dragContent = LinearLayout(context)
+        dragContent.orientation = LinearLayout.HORIZONTAL
+        dragContent.gravity = Gravity.CENTER_VERTICAL
+        dragContent.layoutParams = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT
+        )
+
+        val handle = View(context)
+        handle.layoutParams = LinearLayout.LayoutParams((40 * density).toInt(), (4 * density).toInt()).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            marginStart = (8 * density).toInt()
+        }
+        handle.setBackgroundResource(R.drawable.drag_handle)
+        dragContent.addView(handle)
+
+        val spacer = View(context)
+        spacer.layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
+        dragContent.addView(spacer)
+
+        if (floatingMode != FloatingMode.Docked) {
+            container.setBackgroundResource(R.drawable.floating_background)
+            val pad = (8 * density).toInt()
+            container.setPadding(pad, (4 * density).toInt(), pad, pad)
+
+            if (floatingMode == FloatingMode.Floating) {
+                val shrinkBtn = Button(context)
+                shrinkBtn.text = "−"
+                shrinkBtn.textSize = 14f
+                shrinkBtn.minHeight = 0
+                shrinkBtn.includeFontPadding = false
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    shrinkBtn.setTextColor(resources.getColor(R.color.colorText, theme))
+                    shrinkBtn.setBackgroundColor(resources.getColor(R.color.colorButton, theme))
+                } else {
+                    @Suppress("DEPRECATION")
+                    shrinkBtn.setTextColor(resources.getColor(R.color.colorText))
+                    @Suppress("DEPRECATION")
+                    shrinkBtn.setBackgroundColor(resources.getColor(R.color.colorButton))
+                }
+                shrinkBtn.layoutParams = LinearLayout.LayoutParams((40 * density).toInt(), LinearLayout.LayoutParams.MATCH_PARENT)
+                shrinkBtn.setOnClickListener { shrinkKeyboard() }
+                dragContent.addView(shrinkBtn)
+            } else {
+                val expandBtn = Button(context)
+                expandBtn.text = "+"
+                expandBtn.textSize = 14f
+                expandBtn.minHeight = 0
+                expandBtn.includeFontPadding = false
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    expandBtn.setTextColor(resources.getColor(R.color.colorText, theme))
+                    expandBtn.setBackgroundColor(resources.getColor(R.color.colorButton, theme))
+                } else {
+                    @Suppress("DEPRECATION")
+                    expandBtn.setTextColor(resources.getColor(R.color.colorText))
+                    @Suppress("DEPRECATION")
+                    expandBtn.setBackgroundColor(resources.getColor(R.color.colorButton))
+                }
+                expandBtn.layoutParams = LinearLayout.LayoutParams((40 * density).toInt(), LinearLayout.LayoutParams.MATCH_PARENT)
+                expandBtn.setOnClickListener { expandKeyboard() }
+                dragContent.addView(expandBtn)
+            }
+
+            val toggleBtn = Button(context)
+            toggleBtn.text = "▼"
+            toggleBtn.textSize = 14f
+            toggleBtn.minHeight = 0
+            toggleBtn.includeFontPadding = false
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                toggleBtn.setTextColor(resources.getColor(R.color.colorText, theme))
+                toggleBtn.setBackgroundColor(resources.getColor(R.color.colorButton, theme))
+            } else {
+                @Suppress("DEPRECATION")
+                toggleBtn.setTextColor(resources.getColor(R.color.colorText))
+                @Suppress("DEPRECATION")
+                toggleBtn.setBackgroundColor(resources.getColor(R.color.colorButton))
+            }
+            toggleBtn.layoutParams = LinearLayout.LayoutParams((44 * density).toInt(), LinearLayout.LayoutParams.MATCH_PARENT)
+            toggleBtn.setOnClickListener { toggleFloatingMode() }
+            dragContent.addView(toggleBtn)
+        } else {
+            val toggleBtn = Button(context)
+            toggleBtn.text = "✈"
+            toggleBtn.textSize = 14f
+            toggleBtn.minHeight = 0
+            toggleBtn.includeFontPadding = false
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                toggleBtn.setTextColor(resources.getColor(R.color.colorText, theme))
+                toggleBtn.setBackgroundColor(resources.getColor(R.color.colorButton, theme))
+            } else {
+                @Suppress("DEPRECATION")
+                toggleBtn.setTextColor(resources.getColor(R.color.colorText))
+                @Suppress("DEPRECATION")
+                toggleBtn.setBackgroundColor(resources.getColor(R.color.colorButton))
+            }
+            toggleBtn.layoutParams = LinearLayout.LayoutParams((44 * density).toInt(), LinearLayout.LayoutParams.MATCH_PARENT)
+            toggleBtn.setOnClickListener { toggleFloatingMode() }
+            dragContent.addView(toggleBtn)
+        }
+
+        dragBarFrame.addView(dragContent)
+        container.addView(dragBarFrame)
+
+        val scaledWrapper = ScaledContainer(context)
+        scaledWrapper.addView(keyboardView, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT
+        ))
+        container.addView(scaledWrapper, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ))
+
+        dragOverlay.setOnTouchListener { _, event ->
+            when (event.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    dragStartX = event.rawX
+                    dragStartY = event.rawY
+                    val params = window?.window?.attributes
+                    windowStartX = params?.x ?: 0
+                    windowStartY = params?.y ?: 0
+                    isDragging = false
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (floatingMode == FloatingMode.Docked) return@setOnTouchListener false
+                    val dx = event.rawX - dragStartX
+                    val dy = event.rawY - dragStartY
+                    if (kotlin.math.abs(dx) > 5 || kotlin.math.abs(dy) > 5) {
+                        isDragging = true
+                    }
+                    val params = window?.window?.attributes ?: return@setOnTouchListener true
+                    params.x = windowStartX + dx.toInt()
+                    params.y = windowStartY + dy.toInt()
+                    window?.window?.attributes = params
+                    true
+                }
+                MotionEvent.ACTION_UP -> {
+                    if (floatingMode != FloatingMode.Docked && isDragging) {
+                        val params = window?.window?.attributes
+                        floatingX = params?.x ?: floatingX
+                        floatingY = params?.y ?: floatingY
+                        saveFloatingPosition()
+                    }
+                    isDragging = false
+                    true
+                }
+                else -> false
+            }
+        }
+
+        return container
     }
 }

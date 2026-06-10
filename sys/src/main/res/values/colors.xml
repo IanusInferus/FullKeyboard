@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorBackground">#FFFFFF</color>
-    <color name="colorButton">#BFBFBF</color>
-    <color name="colorButtonPressed">#7F7F7F</color>
-    <color name="colorText">#000000</color>
+    <color name="colorBackground">#80FFFFFF</color>
+    <color name="colorButton">#A0BFBFBF</color>
+    <color name="colorButtonPressed">#A07F7F7F</color>
+    <color name="colorText">#FF000000</color>
 </resources>
