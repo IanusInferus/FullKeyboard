@@ -335,8 +335,12 @@ class FullKeyboard : InputMethodService() {
             }
             this.keyboard = keyboard
             val container = wrapFloating(keyboard)
+            val popupWidth = if (floatingMode == FloatingMode.Floating)
+                (resources.displayMetrics.widthPixels * 0.85).toInt()
+            else
+                (180 * resources.displayMetrics.density).toInt()
             floatingPopup = PopupWindow(container,
-                (resources.displayMetrics.widthPixels * 0.85).toInt(),
+                popupWidth,
                 ViewGroup.LayoutParams.WRAP_CONTENT, false)
             floatingPopup?.inputMethodMode = PopupWindow.INPUT_METHOD_NEEDED
             floatingPopup?.isFocusable = false
@@ -648,17 +652,29 @@ class FullKeyboard : InputMethodService() {
     }
 
     fun shrinkKeyboard() {
+        val dm = resources.displayMetrics
+        val floatWidth = (dm.widthPixels * 0.85).toInt()
+        val shrinkWidth = (180 * dm.density).toInt()
+        floatingX = floatingX + floatWidth - shrinkWidth
         floatingMode = FloatingMode.Shrinked
         dismissFloatingPopup()
         recreateInputView()
         showFloatingPopup()
+        saveFloatingMode()
+        saveFloatingPosition()
     }
 
     fun expandKeyboard() {
+        val dm = resources.displayMetrics
+        val floatWidth = (dm.widthPixels * 0.85).toInt()
+        val shrinkWidth = (180 * dm.density).toInt()
+        floatingX = floatingX + shrinkWidth - floatWidth
         floatingMode = FloatingMode.Floating
         dismissFloatingPopup()
         recreateInputView()
         showFloatingPopup()
+        saveFloatingMode()
+        saveFloatingPosition()
     }
 
     fun recreateInputView() {
