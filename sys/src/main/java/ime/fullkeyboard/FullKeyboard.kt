@@ -15,6 +15,7 @@ import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.PopupWindow
 import android.view.inputmethod.InputMethodManager
 import kotlin.collections.ArrayList
 
@@ -100,6 +101,7 @@ class FullKeyboard : InputMethodService() {
     var windowStartX = 0
     var windowStartY = 0
     var isDragging = false
+    var floatingPopup: PopupWindow? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -324,6 +326,27 @@ class FullKeyboard : InputMethodService() {
             }
         }
 
+        if (floatingMode != FloatingMode.Docked) {
+            // Floating/Shrinked: IME window at keyboard size (for system nav bar) + PopupWindow overlay
+            dismissFloatingPopup()
+            applyWindowLayout()
+            if (floatingMode == FloatingMode.Floating) {
+                keyboard.addView(keys)
+            }
+            this.keyboard = keyboard
+            val container = wrapFloating(keyboard)
+            floatingPopup = PopupWindow(container,
+                (resources.displayMetrics.widthPixels * 0.85).toInt(),
+                ViewGroup.LayoutParams.WRAP_CONTENT, false)
+            floatingPopup?.inputMethodMode = PopupWindow.INPUT_METHOD_NEEDED
+            floatingPopup?.isFocusable = false
+            floatingPopup?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+            return View(this).apply {
+                setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                layoutParams = ViewGroup.LayoutParams(1, 1)
+            }
+        }
+
         val navigationBarBackgroud =
             keys.findViewById<LinearLayout>(R.id.navigationBarBackgroud)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -363,15 +386,19 @@ class FullKeyboard : InputMethodService() {
     }
 
     override fun onStartInputView(editorInfo: EditorInfo?, restarting: Boolean) {
-        super.onStartInputView(editorInfo, restarting)
         applyWindowLayout()
-        val keyboard = this.keyboard
-        if (keyboard != null) {
-            keyboard.postDelayed( {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    keyboard.requestApplyInsets()
-                }
-            }, 50)
+        super.onStartInputView(editorInfo, restarting)
+        if (floatingMode != FloatingMode.Docked) {
+            showFloatingPopup()
+        } else {
+            val keyboard = this.keyboard
+            if (keyboard != null) {
+                keyboard.postDelayed( {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        keyboard.requestApplyInsets()
+                    }
+                }, 50)
+            }
         }
     }
 
@@ -384,7 +411,31 @@ class FullKeyboard : InputMethodService() {
         return false
     }
 
+    private var showingPopup = false
+
+    private fun showFloatingPopup() {
+        if (floatingMode == FloatingMode.Docked || showingPopup) return
+        if (floatingPopup == null) {
+            showingPopup = true
+            try {
+                val newView = onCreateInputView()
+                setInputView(newView)
+            } finally {
+                showingPopup = false
+            }
+        }
+        window?.window?.decorView?.post {
+            floatingPopup?.showAtLocation(window?.window?.decorView,
+                Gravity.TOP or Gravity.START, floatingX, floatingY)
+        }
+    }
+
+    private fun dismissFloatingPopup() {
+        floatingPopup?.dismiss()
+    }
+
     override fun onFinishInput() {
+        dismissFloatingPopup()
         super.onFinishInput()
         finish()
     }
@@ -568,9 +619,11 @@ class FullKeyboard : InputMethodService() {
             floatingMode = FloatingMode.Docked
         }
         saveFloatingMode()
+        dismissFloatingPopup()
         applyWindowLayout()
         val newView = onCreateInputView()
         setInputView(newView)
+        showFloatingPopup()
     }
 
     fun applyWindowLayout() {
@@ -579,11 +632,11 @@ class FullKeyboard : InputMethodService() {
         val params = w.attributes
         params.format = PixelFormat.TRANSLUCENT
         if (floatingMode != FloatingMode.Docked) {
-            params.width = (resources.displayMetrics.widthPixels * 0.85).toInt()
-            params.height = WindowManager.LayoutParams.WRAP_CONTENT
-            params.gravity = Gravity.TOP or Gravity.START
-            params.x = floatingX
-            params.y = floatingY
+            params.width = resources.displayMetrics.widthPixels
+            params.height = (48 * resources.displayMetrics.density).toInt()
+            params.gravity = Gravity.BOTTOM
+            params.x = 0
+            params.y = 0
         } else {
             params.width = WindowManager.LayoutParams.MATCH_PARENT
             params.height = WindowManager.LayoutParams.WRAP_CONTENT
@@ -596,12 +649,16 @@ class FullKeyboard : InputMethodService() {
 
     fun shrinkKeyboard() {
         floatingMode = FloatingMode.Shrinked
+        dismissFloatingPopup()
         recreateInputView()
+        showFloatingPopup()
     }
 
     fun expandKeyboard() {
         floatingMode = FloatingMode.Floating
+        dismissFloatingPopup()
         recreateInputView()
+        showFloatingPopup()
     }
 
     fun recreateInputView() {
@@ -792,9 +849,8 @@ class FullKeyboard : InputMethodService() {
                 MotionEvent.ACTION_DOWN -> {
                     dragStartX = event.rawX
                     dragStartY = event.rawY
-                    val params = window?.window?.attributes
-                    windowStartX = params?.x ?: 0
-                    windowStartY = params?.y ?: 0
+                    windowStartX = floatingX
+                    windowStartY = floatingY
                     isDragging = false
                     true
                 }
@@ -805,17 +861,13 @@ class FullKeyboard : InputMethodService() {
                     if (kotlin.math.abs(dx) > 5 || kotlin.math.abs(dy) > 5) {
                         isDragging = true
                     }
-                    val params = window?.window?.attributes ?: return@setOnTouchListener true
-                    params.x = windowStartX + dx.toInt()
-                    params.y = windowStartY + dy.toInt()
-                    window?.window?.attributes = params
+                    floatingX = windowStartX + dx.toInt()
+                    floatingY = windowStartY + dy.toInt()
+                    floatingPopup?.update(floatingX, floatingY, -1, -1)
                     true
                 }
                 MotionEvent.ACTION_UP -> {
                     if (floatingMode != FloatingMode.Docked && isDragging) {
-                        val params = window?.window?.attributes
-                        floatingX = params?.x ?: floatingX
-                        floatingY = params?.y ?: floatingY
                         saveFloatingPosition()
                     }
                     isDragging = false
