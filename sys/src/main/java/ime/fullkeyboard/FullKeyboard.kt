@@ -114,6 +114,7 @@ class FullKeyboard : InputMethodService() {
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onCreateInputView(): View {
+        if (logOn) { Log.i(logTag, "onCreateInputView") }
         val keys = layoutInflater.inflate(R.layout.keys, null) as LinearLayout
         val handler = Handler()
         val initialInterval: Long = 500
@@ -326,15 +327,45 @@ class FullKeyboard : InputMethodService() {
             }
         }
 
-        if (floatingMode != FloatingMode.Docked) {
+        if (floatingMode == FloatingMode.Docked) {
+            val navigationBarBackgroud =
+                keys.findViewById<LinearLayout>(R.id.navigationBarBackgroud)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                keyboard.setOnApplyWindowInsetsListener { v, insets ->
+                    val systemBars = insets.getInsets(WindowInsets.Type.systemBars())
+                    v.setPadding(0, 0, 0, 0)
+                    val params = navigationBarBackgroud.layoutParams as LinearLayout.LayoutParams
+                    if (params.height != systemBars.bottom) {
+                        params.height = systemBars.bottom
+                        navigationBarBackgroud.layoutParams = params
+                    }
+                    insets
+                }
+                if (logOn) {
+                    Log.i(logTag, "setOnApplyWindowInsetsListener")
+                }
+
+                keyboard.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+                    override fun onViewAttachedToWindow(v: View) {
+                        v.requestApplyInsets()
+                    }
+
+                    override fun onViewDetachedFromWindow(v: View) {
+                    }
+                })
+            }
+            keyboard.addView(keys)
+            this.keyboard = keyboard
+            applyWindowLayout()
+            return wrapTopBar(keyboard)
+        } else {
             // Floating/Shrinked: IME window at keyboard size (for system nav bar) + PopupWindow overlay
             dismissFloatingPopup()
-            applyWindowLayout()
             if (floatingMode == FloatingMode.Floating) {
                 keyboard.addView(keys)
             }
             this.keyboard = keyboard
-            val container = wrapFloating(keyboard)
+            val container = wrapTopBar(keyboard)
             val popupWidth = if (floatingMode == FloatingMode.Floating)
                 (resources.displayMetrics.widthPixels * 0.85).toInt()
             else
@@ -345,51 +376,15 @@ class FullKeyboard : InputMethodService() {
             floatingPopup?.inputMethodMode = PopupWindow.INPUT_METHOD_NEEDED
             floatingPopup?.isFocusable = false
             floatingPopup?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+            applyWindowLayout()
             return View(this).apply {
-                setBackgroundColor(android.graphics.Color.TRANSPARENT)
-                layoutParams = ViewGroup.LayoutParams(1, 1)
+                layoutParams = ViewGroup.LayoutParams(resources.displayMetrics.widthPixels, (36 * resources.displayMetrics.density).toInt())
             }
         }
-
-        val navigationBarBackgroud =
-            keys.findViewById<LinearLayout>(R.id.navigationBarBackgroud)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            keyboard.setOnApplyWindowInsetsListener { v, insets ->
-                val systemBars = insets.getInsets(WindowInsets.Type.systemBars())
-                v.setPadding(0, 0, 0, 0)
-                val params = navigationBarBackgroud.layoutParams as LinearLayout.LayoutParams
-                if (params.height != systemBars.bottom) {
-                    params.height = systemBars.bottom
-                    navigationBarBackgroud.layoutParams = params
-                }
-                insets
-            }
-            if (logOn) {
-                Log.i(logTag, "setOnApplyWindowInsetsListener")
-            }
-
-            keyboard.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
-                override fun onViewAttachedToWindow(v: View) {
-                    v.requestApplyInsets()
-                }
-
-                override fun onViewDetachedFromWindow(v: View) {
-                }
-            })
-        }
-
-        if (floatingMode != FloatingMode.Shrinked) {
-            keyboard.addView(keys)
-        } else {
-            val density = resources.displayMetrics.density
-            keyboard.minimumHeight = (36f * density).toInt()
-        }
-        this.keyboard = keyboard
-        applyWindowLayout()
-        return wrapFloating(keyboard)
     }
 
     override fun onStartInputView(editorInfo: EditorInfo?, restarting: Boolean) {
+        if (logOn) { Log.i(logTag, "onStartInputView") }
         applyWindowLayout()
         super.onStartInputView(editorInfo, restarting)
         if (floatingMode != FloatingMode.Docked) {
@@ -440,16 +435,31 @@ class FullKeyboard : InputMethodService() {
     }
 
     private fun dismissFloatingPopup() {
+        if (logOn) { Log.i(logTag, "dismissFloatingPopup") }
         floatingPopup?.dismiss()
     }
 
     override fun onFinishInput() {
+        if (logOn) { Log.i(logTag, "onFinishInput") }
         dismissFloatingPopup()
         super.onFinishInput()
         finish()
     }
 
+    override fun onWindowHidden() {
+        if (logOn) { Log.i(logTag, "onWindowHidden") }
+        dismissFloatingPopup()
+        super.onWindowHidden()
+    }
+
+    override fun onWindowShown() {
+        if (logOn) { Log.i(logTag, "onWindowShown") }
+        super.onWindowShown()
+        showFloatingPopup()
+    }
+
     fun finish() {
+        if (logOn) { Log.i(logTag, "finish") }
         currentPressedKeys = 0
         currentPressingKeys = 0
         modifierState = 0
@@ -727,7 +737,7 @@ class FullKeyboard : InputMethodService() {
         }
     }
 
-    private fun wrapFloating(keyboardView: View): View {
+    private fun wrapTopBar(keyboardView: View): View {
         val context = this.baseContext
         val density = resources.displayMetrics.density
         val container = LinearLayout(context)
