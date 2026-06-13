@@ -16,6 +16,12 @@ As I have built [BlackBerry Key2 Key Extension](https://github.com/IanusInferus/
 
 ![FullKeyboard-Portrait.png](FullKeyboard-Portrait.png)
 
+![FullKeyboard-Floating.png](FullKeyboard-Floating.png)
+
+![FullKeyboard-RemoteDesktop.png](FullKeyboard-RemoteDesktop.png)
+
 Holding on a key will trigger its keypress multiple times.
 
 Modifiers functions as slow keys, that you can release it and press another normal key to trigger it. Multiple modifiers can be pressed one by one. To trigger a single modifier keypress event, press it twice. You can not trigger a long shortcut.
+
+There are three modes: docked mode, floating mode and shrink mode. In floating mode, the keyboard can be moved to arbitrary position on the screen and it's transparent so you can see thorough, looking at text behind. In shrink mode, the keyboard will be collapsed into a small bar, so that you can see the screen clearly.
