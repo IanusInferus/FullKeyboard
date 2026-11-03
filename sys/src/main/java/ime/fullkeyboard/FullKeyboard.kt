@@ -2,12 +2,14 @@ package ime.fullkeyboard
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Matrix
 import android.graphics.PixelFormat
 import android.inputmethodservice.InputMethodService
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import android.view.*
@@ -102,6 +104,12 @@ class FullKeyboard : InputMethodService() {
     var windowStartY = 0
     var isDragging = false
     var floatingPopup: PopupWindow? = null
+    private val restoreHandler = Handler(Looper.getMainLooper())
+    private var restoreButton: Button? = null
+    private var restoreButtonContainer: FrameLayout? = null
+    private val hideRestoreButton = Runnable {
+        requestHideSelf(0)
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -115,6 +123,7 @@ class FullKeyboard : InputMethodService() {
     @SuppressLint("ClickableViewAccessibility")
     override fun onCreateInputView(): View {
         if (logOn) { Log.i(logTag, "onCreateInputView") }
+        restoreButtonContainer?.let { return it }
         val keys = layoutInflater.inflate(R.layout.keys, null) as LinearLayout
         val handler = Handler()
         val initialInterval: Long = 500
@@ -385,8 +394,9 @@ class FullKeyboard : InputMethodService() {
 
     override fun onStartInputView(editorInfo: EditorInfo?, restarting: Boolean) {
         if (logOn) { Log.i(logTag, "onStartInputView") }
-        applyWindowLayout()
         super.onStartInputView(editorInfo, restarting)
+        if (restoreButton != null) return
+        applyWindowLayout()
         if (floatingMode != FloatingMode.Docked) {
             showFloatingPopup()
         } else {
@@ -403,7 +413,99 @@ class FullKeyboard : InputMethodService() {
 
     @SuppressLint("MissingSuperCall")
     override fun onEvaluateInputViewShown(): Boolean {
-        return virtualKeyboardVisible ?: super.onEvaluateInputViewShown()
+        return restoreButton != null || (virtualKeyboardVisible ?: super.onEvaluateInputViewShown())
+    }
+
+    override fun onComputeInsets(outInsets: Insets) {
+        super.onComputeInsets(outInsets)
+        val button = restoreButton ?: return
+        // The temporary button floats above the app without resizing it or blocking other touches.
+        val decor = window?.window?.decorView ?: return
+        val buttonLocation = IntArray(2)
+        val windowLocation = IntArray(2)
+        button.getLocationInWindow(buttonLocation)
+        decor.getLocationInWindow(windowLocation)
+        val left = buttonLocation[0] - windowLocation[0]
+        val top = buttonLocation[1] - windowLocation[1]
+        outInsets.contentTopInsets = decor.height
+        outInsets.visibleTopInsets = decor.height
+        outInsets.touchableInsets = Insets.TOUCHABLE_INSETS_REGION
+        outInsets.touchableRegion.set(left, top, left + button.width, top + button.height)
+    }
+
+    private fun showRestoreButton() {
+        restoreHandler.removeCallbacks(hideRestoreButton)
+        if (restoreButton == null) {
+            dismissFloatingPopup()
+            val density = resources.displayMetrics.density
+            val button = Button(this).apply {
+                text = "\u2328\uFE0E"
+                textSize = 14f
+                minHeight = 0
+                includeFontPadding = false
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    setTextColor(resources.getColor(R.color.colorText, theme))
+                    setBackgroundColor(resources.getColor(R.color.colorButton, theme))
+                } else {
+                    @Suppress("DEPRECATION")
+                    setTextColor(resources.getColor(R.color.colorText))
+                    @Suppress("DEPRECATION")
+                    setBackgroundColor(resources.getColor(R.color.colorButton))
+                }
+                val padding = (6 * density).toInt()
+                setPadding(padding, padding, padding, padding)
+                setOnClickListener {
+                    dismissRestoreButton(recreateView = false)
+                    virtualKeyboardVisible = true
+                    if (floatingMode == FloatingMode.Shrinked) {
+                        expandKeyboard()
+                    } else {
+                        recreateInputView()
+                    }
+                    updateInputViewShown()
+                    showKeyboardWindow()
+                }
+            }
+            restoreButton = button
+            val container = FrameLayout(this)
+            restoreButtonContainer = container
+            val margin = (24 * density).toInt()
+            container.setPadding(margin, margin, margin, (64 * density).toInt())
+            container.addView(button, FrameLayout.LayoutParams(
+                (44 * density).toInt(), (36 * density).toInt(), Gravity.BOTTOM or Gravity.LEFT
+            ))
+            setInputView(container)
+            window?.window?.apply {
+                setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+                setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT)
+                setGravity(Gravity.BOTTOM)
+            }
+            updateInputViewShown()
+            showKeyboardWindow()
+        }
+        restoreHandler.postDelayed(hideRestoreButton, 2000)
+    }
+
+    private fun dismissRestoreButton(recreateView: Boolean = true) {
+        restoreHandler.removeCallbacks(hideRestoreButton)
+        if (restoreButton == null) return
+        restoreButton = null
+        restoreButtonContainer = null
+        if (recreateView) {
+            recreateInputView()
+            updateInputViewShown()
+        }
+    }
+
+    private fun showKeyboardWindow() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            requestShowSelf(0)
+        } else {
+            val token = window?.window?.attributes?.token ?: return
+            val manager = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+            @Suppress("DEPRECATION")
+            manager.showSoftInputFromInputMethod(token, 0)
+        }
     }
 
     override fun onEvaluateFullscreenMode(): Boolean {
@@ -413,7 +515,7 @@ class FullKeyboard : InputMethodService() {
     private var showingPopup = false
 
     private fun showFloatingPopup() {
-        if (floatingMode == FloatingMode.Docked || showingPopup) return
+        if (restoreButton != null || floatingMode == FloatingMode.Docked || showingPopup) return
         if (floatingPopup == null) {
             showingPopup = true
             try {
@@ -424,6 +526,7 @@ class FullKeyboard : InputMethodService() {
             }
         }
         window?.window?.decorView?.post {
+            if (restoreButton != null || !isInputViewShown) return@post
             val dm = resources.displayMetrics
             val popupWidth = floatingPopup?.contentView?.width ?: 0
             val popupHeight = floatingPopup?.contentView?.height ?: 0
@@ -441,6 +544,7 @@ class FullKeyboard : InputMethodService() {
 
     override fun onFinishInput() {
         if (logOn) { Log.i(logTag, "onFinishInput") }
+        dismissRestoreButton()
         dismissFloatingPopup()
         super.onFinishInput()
         finish()
@@ -448,6 +552,7 @@ class FullKeyboard : InputMethodService() {
 
     override fun onWindowHidden() {
         if (logOn) { Log.i(logTag, "onWindowHidden") }
+        dismissRestoreButton()
         dismissFloatingPopup()
         super.onWindowHidden()
     }
@@ -456,6 +561,20 @@ class FullKeyboard : InputMethodService() {
         if (logOn) { Log.i(logTag, "onWindowShown") }
         super.onWindowShown()
         showFloatingPopup()
+    }
+
+    override fun onDestroy() {
+        restoreHandler.removeCallbacksAndMessages(null)
+        dismissFloatingPopup()
+        super.onDestroy()
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        if (restoreButton != null) {
+            requestHideSelf(0)
+            dismissRestoreButton()
+        }
+        super.onConfigurationChanged(newConfig)
     }
 
     fun finish() {
@@ -483,6 +602,10 @@ class FullKeyboard : InputMethodService() {
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         if (event == null) { return false }
+        if (keyCode == KeyEvent.KEYCODE_VOLUME_UP && event.repeatCount == 0 &&
+            (restoreButton != null || !isInputViewShown)) {
+            showRestoreButton()
+        }
         val isPhysicalSym = event.keyCode == KeyEvent.KEYCODE_SYM
         val isPhysicalAlt = event.keyCode == KeyEvent.KEYCODE_ALT_LEFT
         val isModifier = modifierKeyToMetaState.contains(keyCode) && !isPhysicalAlt
@@ -843,6 +966,24 @@ class FullKeyboard : InputMethodService() {
             toggleBtn.setOnClickListener { toggleFloatingMode() }
             dragContent.addView(toggleBtn)
         } else {
+            val hideBtn = Button(context)
+            hideBtn.text = "▼"
+            hideBtn.textSize = 14f
+            hideBtn.minHeight = 0
+            hideBtn.includeFontPadding = false
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                hideBtn.setTextColor(resources.getColor(R.color.colorText, theme))
+                hideBtn.setBackgroundColor(resources.getColor(R.color.colorButton, theme))
+            } else {
+                @Suppress("DEPRECATION")
+                hideBtn.setTextColor(resources.getColor(R.color.colorText))
+                @Suppress("DEPRECATION")
+                hideBtn.setBackgroundColor(resources.getColor(R.color.colorButton))
+            }
+            hideBtn.layoutParams = LinearLayout.LayoutParams((44 * density).toInt(), LinearLayout.LayoutParams.MATCH_PARENT)
+            hideBtn.setOnClickListener { requestHideSelf(0) }
+            dragContent.addView(hideBtn)
+
             val toggleBtn = Button(context)
             toggleBtn.text = "✈"
             toggleBtn.textSize = 14f

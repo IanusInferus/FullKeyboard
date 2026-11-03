@@ -25,3 +25,7 @@ Holding on a key will trigger its keypress multiple times.
 Modifiers functions as slow keys, that you can release it and press another normal key to trigger it. Multiple modifiers can be pressed one by one. To trigger a single modifier keypress event, press it twice. You can not trigger a long shortcut.
 
 There are three modes: docked mode, floating mode and shrink mode. In floating mode, the keyboard can be moved to arbitrary position on the screen and it's transparent so you can see thorough, looking at text behind. In shrink mode, the keyboard will be collapsed into a small bar, so that you can see the screen clearly.
+
+When the keyboard is hidden, press Volume Up to show a floating keyboard icon for two seconds. Tap it to restore the keyboard. Pressing Volume Up again restarts the two-second timeout. Volume Up continues through the keyboard's normal key handling.
+
+In docked mode, tap the down arrow immediately before the floating-mode button to hide the keyboard.
