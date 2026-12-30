@@ -947,25 +947,9 @@ class FullKeyboard : InputMethodService() {
                 expandBtn.setOnClickListener { expandKeyboard() }
                 dragContent.addView(expandBtn)
             }
+        }
 
-            val toggleBtn = Button(context)
-            toggleBtn.text = "▼"
-            toggleBtn.textSize = 14f
-            toggleBtn.minHeight = 0
-            toggleBtn.includeFontPadding = false
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                toggleBtn.setTextColor(resources.getColor(R.color.colorText, theme))
-                toggleBtn.setBackgroundColor(resources.getColor(R.color.colorButton, theme))
-            } else {
-                @Suppress("DEPRECATION")
-                toggleBtn.setTextColor(resources.getColor(R.color.colorText))
-                @Suppress("DEPRECATION")
-                toggleBtn.setBackgroundColor(resources.getColor(R.color.colorButton))
-            }
-            toggleBtn.layoutParams = LinearLayout.LayoutParams((44 * density).toInt(), LinearLayout.LayoutParams.MATCH_PARENT)
-            toggleBtn.setOnClickListener { toggleFloatingMode() }
-            dragContent.addView(toggleBtn)
-        } else {
+        if (floatingMode != FloatingMode.Shrinked) {
             val hideBtn = Button(context)
             hideBtn.text = "▼"
             hideBtn.textSize = 14f

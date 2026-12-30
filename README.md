@@ -28,4 +28,4 @@ There are three modes: docked mode, floating mode and shrink mode. In floating m
 
 When the keyboard is hidden, press Volume Up to show a floating keyboard icon for two seconds. Tap it to restore the keyboard. Pressing Volume Up again restarts the two-second timeout. Volume Up continues through the keyboard's normal key handling.
 
-In docked mode, tap the down arrow immediately before the floating-mode button to hide the keyboard.
+In docked and floating modes, tap ✈ to switch between them or ▼ to dismiss the keyboard. Tap − to minimize the floating keyboard. The minimized bar has only one button, +, which restores the floating keyboard.
